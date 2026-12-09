@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BOAKY – Einladung zu einer Collection</title>
+  <!-- Einladungs-Landingpage (Entscheidung 0012). Das Einladungs-Token steht
+       ausschließlich im Fragment (#t=…) und wird daher nie an den Server
+       (GitHub Pages) übertragen, nie geloggt und nie als Referrer weitergegeben. -->
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .invite-open {
+      display: inline-block;
+      margin-top: var(--space-md);
+      padding: 0.9rem 1.75rem;
+      border-radius: 999px;
+      background: var(--boaky-blue);
+      color: var(--boaky-cream);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .invite-open:hover {
+      opacity: 0.9;
+    }
+
+    .invite-step {
+      margin-top: var(--space-lg);
+    }
+
+    .invite-step h2 {
+      font-size: 1.1rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .invite-step .store-badges {
+      margin-top: var(--space-sm);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="site-logo" href="/">
+        <img src="/assets/img/boaky-logo-primary.png" alt="BOAKY" width="1672" height="940" />
+      </a>
+    </div>
+  </header>
+
+  <main id="main" class="legal-main">
+    <div class="container">
+      <h1>Du bist zu einer Collection eingeladen</h1>
+      <p class="legal-intro">
+        Jemand möchte eine BOAKY-Collection mit dir teilen – gemeinsame Lieblingsorte,
+        Produkte oder Erlebnisse an einem Ort.
+      </p>
+
+      <div id="invite-valid">
+        <div class="invite-step">
+          <h2>BOAKY schon installiert?</h2>
+          <p>Dann öffne die Einladung direkt in der App.</p>
+          <a class="invite-open" id="open-in-app" href="/">Einladung in BOAKY öffnen</a>
+        </div>
+
+        <div class="invite-step">
+          <h2>Noch kein BOAKY?</h2>
+          <p>
+            Lade die App kostenlos herunter und registriere dich. Tippe danach
+            <strong>noch einmal auf den Einladungslink</strong> oder hier auf
+            „Einladung in BOAKY öffnen“.
+          </p>
+          <div class="store-badges">
+            <a href="https://apps.apple.com/de/app/boaky/id6830698616?pt=invite&amp;ct=invite-landing" id="store-ios" rel="noopener noreferrer">
+              <img src="/assets/img/badges/app-store-de.svg" alt="Laden im App Store" width="120" height="40" />
+            </a>
+            <a href="https://play.google.com/store/apps/details?id=de.boaky.app&amp;hl=de&amp;referrer=utm_source%3Dinvite%26utm_medium%3Dlanding" id="store-android" rel="noopener noreferrer">
+              <img src="/assets/img/badges/google-play-de.png" alt="Jetzt bei Google Play" width="646" height="192" />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div id="invite-invalid" hidden>
+        <p>
+          Dieser Einladungslink ist unvollständig oder ungültig. Bitte die Person, die
+          dich eingeladen hat, dir einen neuen Link zu schicken.
+        </p>
+        <div class="store-badges">
+          <a href="https://apps.apple.com/de/app/boaky/id6830698616" rel="noopener noreferrer">
+            <img src="/assets/img/badges/app-store-de.svg" alt="Laden im App Store" width="120" height="40" />
+          </a>
+          <a href="https://play.google.com/store/apps/details?id=de.boaky.app&amp;hl=de" rel="noopener noreferrer">
+            <img src="/assets/img/badges/google-play-de.png" alt="Jetzt bei Google Play" width="646" height="192" />
+          </a>
+        </div>
+      </div>
+
+      <p class="legal-intro" lang="en" style="margin-top: var(--space-lg)">
+        You've been invited to a BOAKY collection. Open it in the app – or download BOAKY first.
+      </p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">
+        <img src="/assets/img/boaky-logo-primary.png" alt="BOAKY" width="1672" height="940" />
+        <span>Deine Favoriten. An einem Ort.</span>
+      </p>
+      <ul class="footer-links">
+        <li><a href="/support.html">Support</a></li>
+        <li><a href="/datenschutz.html">Datenschutz</a></li>
+        <li><a href="/nutzungsbedingungen.html">Nutzungsbedingungen</a></li>
+        <li><a href="/account-loeschen.html">Account löschen</a></li>
+        <li><a href="/impressum.html">Impressum</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // Erwartetes Fragment: #t=<64 Hex-Zeichen>[&app=staging]
+      // Erzeugt von der Supabase Edge Function `invite` (faavs-app, logic.ts).
+      var TOKEN_FORMAT = /^[0-9a-f]{64}$/;
+      var APPS = {
+        production: { scheme: "boaky", pkg: "de.boaky.app" },
+        staging: { scheme: "boaky-staging", pkg: "de.boaky.app.staging" }
+      };
+      var PLAY_URL = document.getElementById("store-android").href;
+
+      var params = {};
+      window.location.hash.replace(/^#/, "").split("&").forEach(function (pair) {
+        var i = pair.indexOf("=");
+        if (i > 0) params[pair.slice(0, i)] = pair.slice(i + 1);
+      });
+
+      var token = params.t || "";
+      // Nur bekannte Werte; alles andere = Produktion (keine offene Weiterleitung).
+      var app = params.app === "staging" ? APPS.staging : APPS.production;
+
+      if (!TOKEN_FORMAT.test(token)) {
+        document.getElementById("invite-valid").hidden = true;
+        document.getElementById("invite-invalid").hidden = false;
+        return;
+      }
+
+      var isAndroid = /Android/i.test(navigator.userAgent);
+      var openLink = document.getElementById("open-in-app");
+      if (isAndroid) {
+        // Öffnet die App, falls installiert – sonst direkt Google Play.
+        openLink.href =
+          "intent://invite/" + token +
+          "#Intent;scheme=" + app.scheme +
+          ";package=" + app.pkg +
+          ";S.browser_fallback_url=" + encodeURIComponent(PLAY_URL) +
+          ";end";
+      } else {
+        openLink.href = app.scheme + "://invite/" + token;
+      }
+    })();
+  </script>
+</body>
+</html>
