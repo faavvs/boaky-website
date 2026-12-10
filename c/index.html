@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Eine Collection auf BOAKY</title>
+  <!-- Teilen-Seite für ÖFFENTLICHE Collections (Entscheidung 0014): boaky.de/c/?id=<collection-id>.
+       Die Seite fragt die BOAKY-Funktion `collection-share` bei Supabase (EU) per POST nach Name,
+       Eigentümer und ersten Einträgen. Nur öffentliche Collections liefern Daten – wird eine Collection
+       privat gestellt, zeigt der Link nichts mehr. Ausgabe nur per textContent, nie innerHTML. -->
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="Eine Collection auf BOAKY – Restaurants, Orte, Produkte und Erlebnisse, die wirklich gut sind." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="BOAKY" />
+  <meta property="og:title" content="Eine Collection auf BOAKY" />
+  <meta property="og:description" content="Deine Favoriten. An einem Ort. Öffne die Collection und entdecke die Lieblingsorte und -dinge." />
+  <meta property="og:image" content="https://boaky.de/assets/img/share/og-collection.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .invite-open {
+      display: inline-block;
+      margin-top: var(--space-md);
+      padding: 0.9rem 1.75rem;
+      border-radius: 999px;
+      background: var(--boaky-blue);
+      color: var(--boaky-cream);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .invite-open:hover {
+      opacity: 0.9;
+    }
+
+    .invite-about p {
+      margin-top: var(--space-sm);
+    }
+
+    /* Entscheidung 0013 – generisches Beispielbild einer Collection (echter App-Screenshot,
+       nicht die geteilte Collection). Läuft nach unten weich aus statt hart abgeschnitten. */
+    .invite-example {
+      margin: var(--space-md) auto 0;
+      max-width: 20rem;
+      text-align: center;
+    }
+
+    .invite-example-frame {
+      border-radius: var(--radius) var(--radius) 0 0;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+    }
+
+    .invite-example-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Entscheidung 0013 – Live-Vorschau der geteilten Collection im App-Look (wie „Alle Einträge“).
+       Öffentlich: echte Einträge. Privat: nur Einträge der einladenden Person echt, andere als
+       Emoji-Kachel ohne Titel/Bild. Läuft nach unten weich aus. */
+    .invite-live {
+      margin: var(--space-md) auto 0;
+      max-width: 22rem;
+      text-align: center;
+    }
+
+    .invite-live-panel {
+      --live-fill: var(--boaky-blue);
+      --live-on: var(--boaky-cream);
+      background: var(--live-fill);
+      color: var(--live-on);
+      border-radius: var(--radius) var(--radius) 0 0;
+      padding: 1.25rem 1rem 0;
+      text-align: left;
+      max-height: 34rem;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%);
+    }
+
+    .invite-live-panel.bg-pink { --live-fill: var(--boaky-pink); --live-on: var(--boaky-blue); }
+    .invite-live-panel.bg-gold { --live-fill: var(--boaky-gold); --live-on: var(--boaky-blue); }
+
+    /* Logo nur auf Blau (wie Home in der App) – auf Pink/Gold wäre die Wortmarke nicht lesbar. */
+    .invite-live-panel.bg-pink .invite-live-logo,
+    .invite-live-panel.bg-gold .invite-live-logo {
+      display: none;
+    }
+
+    .invite-live-logo {
+      display: block;
+      height: 2.5rem;
+      width: auto;
+    }
+
+    .invite-live-title {
+      margin: 0.9rem 0 0;
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      line-height: 1.05;
+      text-transform: uppercase;
+      overflow-wrap: anywhere;
+    }
+
+    .invite-live-count {
+      margin: 0.25rem 0 0.9rem;
+      font-size: 0.8rem;
+      opacity: 0.85;
+    }
+
+    .invite-live-grid {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+    }
+
+    .invite-live-tile {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      border-radius: 0.9rem;
+      overflow: hidden;
+      background: var(--boaky-cream);
+    }
+
+    .invite-live-tile img.cover {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .invite-live-emojis {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+      font-size: 1.6rem;
+    }
+
+    .invite-live-label {
+      position: absolute;
+      left: 0.7rem;
+      right: 0.7rem;
+      bottom: 0.5rem;
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 500;
+      line-height: 1.45;
+      color: #fff;
+    }
+
+    .invite-live-label span {
+      /* Wie in der App: blauer Hintergrund je Textzeile. */
+      background: var(--boaky-blue);
+      box-shadow: 0.25rem 0 0 var(--boaky-blue), -0.25rem 0 0 var(--boaky-blue);
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+
+    .invite-live-fav {
+      position: absolute;
+      top: 0.45rem;
+      right: 0.45rem;
+      background: var(--boaky-pink);
+      color: var(--boaky-blue);
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px 999px 999px 0.6rem;
+    }
+
+    .invite-live figcaption {
+      margin-top: 0.25rem;
+      font-size: 0.85rem;
+      opacity: 0.8;
+    }
+
+    .invite-example figcaption {
+      margin-top: 0.25rem;
+      font-size: 0.85rem;
+      opacity: 0.8;
+    }
+
+    .invite-step {
+      margin-top: var(--space-lg);
+    }
+
+    .invite-step h2 {
+      font-size: 1.1rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .invite-step .store-badges {
+      margin-top: var(--space-sm);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* Nur Einladungsseite (Wunsch Martin, 09.12.2026): größeres Logo, Claim weiß daneben;
+       Claim im Footer weiß. Rest der Website bleibt unverändert. */
+    .invite-page .site-header .container {
+      justify-content: flex-start;
+      gap: 1rem;
+    }
+
+    .invite-page .site-logo img {
+      height: 3.75rem;
+    }
+
+    .invite-claim {
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.3;
+      color: #fff;
+    }
+
+    .invite-page .footer-brand span {
+      color: #fff;
+    }
+
+    @media (max-width: 22rem) {
+      .invite-page .site-logo img {
+        height: 3rem;
+      }
+
+      .invite-claim {
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body class="invite-page">
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="site-logo" href="/">
+        <img src="/assets/img/boaky-logo-primary.png" alt="BOAKY" width="1672" height="940" />
+      </a>
+      <span class="invite-claim">Deine Favoriten.<br />An einem Ort.</span>
+    </div>
+  </header>
+
+  <main id="main" class="legal-main">
+    <div class="container">
+      <div id="share-loading">
+        <h1>Eine Collection auf BOAKY</h1>
+        <p class="legal-intro">Collection wird geladen …</p>
+      </div>
+
+      <div id="share-valid" hidden>
+        <h1 id="share-title">Eine Collection auf BOAKY</h1>
+        <p class="legal-intro" id="share-intro"></p>
+        <div class="invite-about">
+          <p>
+            <strong>BOAKY</strong> ist eine kostenlose App für iPhone und Android, in der du die Dinge sammelst,
+            die du wirklich gut findest – Restaurants, Orte, Produkte und Erlebnisse – und mit anderen teilst.
+            Entwickelt in Bensheim, Daten gespeichert in der EU.
+          </p>
+          <figure class="invite-live" id="invite-live">
+            <div class="invite-live-panel" id="invite-live-panel">
+              <img class="invite-live-logo" src="/assets/img/boaky-logo-primary.png" alt="" width="1672" height="940" />
+              <p class="invite-live-title" id="invite-live-title"></p>
+              <p class="invite-live-count" id="invite-live-count"></p>
+              <ul class="invite-live-grid" id="invite-live-grid"></ul>
+            </div>
+            <figcaption id="invite-live-caption">Vorschau – alle Einträge siehst du in der App.</figcaption>
+          </figure>
+        </div>
+
+        <div class="invite-step">
+          <h2>BOAKY schon installiert?</h2>
+          <p>Dann öffne die Collection direkt in der App – dort kannst du sie merken und dem Profil folgen.</p>
+          <a class="invite-open" id="open-in-app" href="/">Collection in BOAKY öffnen</a>
+        </div>
+      </div>
+
+      <div id="share-invalid" hidden>
+        <h1>Diese Collection ist nicht verfügbar</h1>
+        <p class="legal-intro">
+          Der Link ist ungültig, oder die Collection ist nicht (mehr) öffentlich.
+        </p>
+      </div>
+
+      <div class="invite-step" id="share-stores">
+        <h2>Noch kein BOAKY?</h2>
+        <p>
+          Lade die App kostenlos herunter und registriere dich. Tippe danach
+          <strong>noch einmal auf diesen Link</strong>, um die Collection in BOAKY zu öffnen.
+        </p>
+        <div class="store-badges">
+          <a href="https://apps.apple.com/de/app/boaky/id6830698616?pt=share&amp;ct=collection-share" id="store-ios" rel="noopener noreferrer">
+            <img src="/assets/img/badges/app-store-de.svg" alt="Laden im App Store" width="120" height="40" />
+          </a>
+          <a href="https://play.google.com/store/apps/details?id=de.boaky.app&amp;hl=de&amp;referrer=utm_source%3Dcollection-share%26utm_medium%3Dlanding" id="store-android" rel="noopener noreferrer">
+            <img src="/assets/img/badges/google-play-de.png" alt="Jetzt bei Google Play" width="646" height="192" />
+          </a>
+        </div>
+      </div>
+
+      <p class="legal-intro" lang="en" style="margin-top: var(--space-lg)">
+        A collection on BOAKY – open it in the app or download BOAKY first.
+      </p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">
+        <img src="/assets/img/boaky-logo-primary.png" alt="BOAKY" width="1672" height="940" />
+        <span>Deine Favoriten. An einem Ort.</span>
+      </p>
+      <ul class="footer-links">
+        <li><a href="/support.html">Support</a></li>
+        <li><a href="/datenschutz.html">Datenschutz</a></li>
+        <li><a href="/nutzungsbedingungen.html">Nutzungsbedingungen</a></li>
+        <li><a href="/account-loeschen.html">Account löschen</a></li>
+        <li><a href="/impressum.html">Impressum</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // Erwartete Adresse: /c/?id=<UUID>[&app=staging]
+      var ID_FORMAT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+      var APPS = {
+        production: { scheme: "boaky", pkg: "de.boaky.app", api: "https://sjshlahxfmzxbjetqics.supabase.co/functions/v1/collection-share" },
+        staging: { scheme: "boaky-staging", pkg: "de.boaky.app.staging", api: "https://asdswgefrgiymehyhtht.supabase.co/functions/v1/collection-share" }
+      };
+      var params = new URLSearchParams(window.location.search);
+      var id = String(params.get("id") || "").toLowerCase();
+      var app = params.get("app") === "staging" ? APPS.staging : APPS.production;
+      var PLAY_URL = document.getElementById("store-android").href;
+
+      function show(which) {
+        document.getElementById("share-loading").hidden = true;
+        document.getElementById("share-valid").hidden = which !== "valid";
+        document.getElementById("share-invalid").hidden = which !== "invalid";
+      }
+
+      if (!ID_FORMAT.test(id) || !window.fetch) { show("invalid"); return; }
+
+      var openLink = document.getElementById("open-in-app");
+      if (/Android/i.test(navigator.userAgent)) {
+        openLink.href = "intent://collections/" + id + "#Intent;scheme=" + app.scheme + ";package=" + app.pkg +
+          ";S.browser_fallback_url=" + encodeURIComponent(PLAY_URL) + ";end";
+      } else {
+        openLink.href = app.scheme + "://collections/" + id;
+      }
+
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); show("invalid"); }, 6000);
+      fetch(app.api, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ collectionId: id }),
+        signal: ctrl ? ctrl.signal : undefined,
+        credentials: "omit",
+        referrerPolicy: "no-referrer"
+      })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          clearTimeout(timer);
+          if (!data || data.found !== true) { show("invalid"); return; }
+          var user = String(data.ownerUsername || "").slice(0, 40);
+          var name = String(data.collectionName || "").slice(0, 80);
+          if (!user || !name) { show("invalid"); return; }
+          document.getElementById("share-title").textContent = name;
+          var intro = document.getElementById("share-intro");
+          var u = document.createElement("strong"); u.textContent = "@" + user;
+          intro.appendChild(document.createTextNode("Eine öffentliche Collection von "));
+          intro.appendChild(u);
+          intro.appendChild(document.createTextNode(" auf BOAKY."));
+          document.title = "„" + name + "“ von @" + user + " – BOAKY";
+          renderPreview(data, name);
+          show("valid");
+        })
+        .catch(function () { clearTimeout(timer); show("invalid"); });
+
+      function renderPreview(data, name) {
+        var items = Array.isArray(data.items) ? data.items.slice(0, 6) : [];
+        var panel = document.getElementById("invite-live-panel");
+        if (data.background === "pink" || data.background === "gold") panel.classList.add("bg-" + data.background);
+        document.getElementById("invite-live-title").textContent = name;
+        var count = Number(data.itemCount) || items.length;
+        document.getElementById("invite-live-count").textContent = count === 1 ? "1 Eintrag" : count + " Einträge";
+        if (items.length === 0) { document.getElementById("invite-live").hidden = true; return; }
+        var grid = document.getElementById("invite-live-grid");
+        items.forEach(function (it) {
+          var li = document.createElement("li");
+          li.className = "invite-live-tile";
+          if (typeof it.imageUrl === "string" && it.imageUrl.indexOf("https://") === 0) {
+            var img = document.createElement("img");
+            img.className = "cover"; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
+            img.src = it.imageUrl;
+            li.appendChild(img);
+          } else {
+            var em = document.createElement("div");
+            em.className = "invite-live-emojis";
+            em.textContent = Array.isArray(it.emojis) && it.emojis.length ? it.emojis.slice(0, 3).join(" ") : "✨";
+            em.setAttribute("aria-hidden", "true");
+            li.appendChild(em);
+          }
+          if (it.isFav === true) {
+            var fav = document.createElement("span"); fav.className = "invite-live-fav"; fav.textContent = "FAV";
+            li.appendChild(fav);
+          }
+          if (it.title) {
+            var label = document.createElement("p"); label.className = "invite-live-label";
+            var s = document.createElement("span"); s.textContent = String(it.title).slice(0, 120);
+            label.appendChild(s); li.appendChild(label);
+          }
+          grid.appendChild(li);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
