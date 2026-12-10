@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>BOAKY – Einladung zu einer Collection</title>
-  <!-- Einladungs-Landingpage (Entscheidung 0012). Das Einladungs-Token steht
-       ausschließlich im Fragment (#t=…) und wird daher nie an den Server
-       (GitHub Pages) übertragen, nie geloggt und nie als Referrer weitergegeben. -->
+  <!-- Einladungs-Landingpage (Entscheidungen 0012, 0013). Das Einladungs-Token steht
+       ausschließlich im Fragment (#t=…) und wird daher nie an GitHub Pages übertragen, nie geloggt
+       und nie als Referrer weitergegeben. Für die persönliche Ansprache (0013) schickt das Skript den
+       Token per POST an die BOAKY-Einladungsfunktion bei Supabase (EU) – siehe Datenschutz Abschnitt 18. -->
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
   <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
@@ -32,6 +33,28 @@
 
     .invite-about p {
       margin-top: var(--space-sm);
+    }
+
+    /* Entscheidung 0013 – generisches Beispielbild einer Collection (nicht die geteilte). */
+    .invite-example {
+      margin: var(--space-md) auto 0;
+      max-width: 14rem;
+      text-align: center;
+    }
+
+    .invite-example img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 9 / 16;
+      object-fit: cover;
+      border-radius: var(--radius);
+      box-shadow: 0 0.5rem 1.5rem rgba(28, 45, 174, 0.18);
+    }
+
+    .invite-example figcaption {
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      opacity: 0.8;
     }
 
     .invite-step {
@@ -99,7 +122,7 @@
   <main id="main" class="legal-main">
     <div class="container">
       <h1>Du bist zu einer Collection eingeladen</h1>
-      <p class="legal-intro">
+      <p class="legal-intro" id="invite-intro">
         Jemand möchte eine BOAKY-Collection mit dir teilen.
       </p>
       <div class="invite-about">
@@ -113,6 +136,11 @@
         siehst alle ihre Einträge. Je nach Einladung kannst du auch eigene Favoriten ergänzen. Du kannst die
         Collection jederzeit wieder verlassen.
       </p>
+      <figure class="invite-example">
+        <img src="/assets/img/app-preview/04-drogerie-collection.webp"
+             alt="Beispiel einer Collection in der BOAKY-App" width="1080" height="1920" loading="lazy" />
+        <figcaption>Beispiel: So sieht eine Collection in BOAKY aus.</figcaption>
+      </figure>
       </div>
 
       <div id="invite-valid">
@@ -202,6 +230,46 @@
         document.getElementById("invite-valid").hidden = true;
         document.getElementById("invite-invalid").hidden = false;
         return;
+      }
+
+      // Entscheidung 0013 – persönliche Ansprache: Benutzername + Collection-Name.
+      // Der Token geht per POST (nicht in der URL) an die BOAKY-Einladungsfunktion bei Supabase (EU),
+      // die nur für gültige, offene Einladungen genau diese zwei Werte liefert. Klappt das nicht
+      // (Netz, abgelaufen …), bleibt der neutrale Text stehen. Ausgabe nur als Text, nie als HTML.
+      var PREVIEW_URL = params.app === "staging"
+        ? "https://asdswgefrgiymehyhtht.supabase.co/functions/v1/invite"
+        : "https://sjshlahxfmzxbjetqics.supabase.co/functions/v1/invite";
+      if (window.fetch && window.AbortController) {
+        var ctrl = new AbortController();
+        var timer = setTimeout(function () { ctrl.abort(); }, 5000);
+        fetch(PREVIEW_URL, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ token: token }),
+          signal: ctrl.signal,
+          credentials: "omit",
+          referrerPolicy: "no-referrer"
+        })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            clearTimeout(timer);
+            if (!data || data.found !== true) return;
+            var user = String(data.inviterUsername || "").slice(0, 40);
+            var name = String(data.collectionName || "").slice(0, 80);
+            if (!user || !name) return;
+            var intro = document.getElementById("invite-intro");
+            intro.textContent = "";
+            var u = document.createElement("strong");
+            u.textContent = "@" + user;
+            var c = document.createElement("strong");
+            c.textContent = "„" + name + "“";
+            intro.appendChild(u);
+            intro.appendChild(document.createTextNode(" möchte die Collection "));
+            intro.appendChild(c);
+            intro.appendChild(document.createTextNode(" mit dir teilen."));
+            document.title = "@" + user + " lädt dich zu „" + name + "“ ein – BOAKY";
+          })
+          .catch(function () { clearTimeout(timer); });
       }
 
       var isAndroid = /Android/i.test(navigator.userAgent);
