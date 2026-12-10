@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>BOAKY – Einladung zu einer Collection</title>
-  <!-- Einladungs-Landingpage (Entscheidung 0012). Das Einladungs-Token steht
-       ausschließlich im Fragment (#t=…) und wird daher nie an den Server
-       (GitHub Pages) übertragen, nie geloggt und nie als Referrer weitergegeben. -->
+  <!-- Einladungs-Landingpage (Entscheidungen 0012, 0013). Das Einladungs-Token steht
+       ausschließlich im Fragment (#t=…) und wird daher nie an GitHub Pages übertragen, nie geloggt
+       und nie als Referrer weitergegeben. Für die persönliche Ansprache (0013) schickt das Skript den
+       Token per POST an die BOAKY-Einladungsfunktion bei Supabase (EU) – siehe Datenschutz Abschnitt 18. -->
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
   <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
@@ -32,6 +33,160 @@
 
     .invite-about p {
       margin-top: var(--space-sm);
+    }
+
+    /* Entscheidung 0013 – generisches Beispielbild einer Collection (echter App-Screenshot,
+       nicht die geteilte Collection). Läuft nach unten weich aus statt hart abgeschnitten. */
+    .invite-example {
+      margin: var(--space-md) auto 0;
+      max-width: 20rem;
+      text-align: center;
+    }
+
+    .invite-example-frame {
+      border-radius: var(--radius) var(--radius) 0 0;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+    }
+
+    .invite-example-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Entscheidung 0013 – Live-Vorschau der geteilten Collection im App-Look (wie „Alle Einträge“).
+       Öffentlich: echte Einträge. Privat: nur Einträge der einladenden Person echt, andere als
+       Emoji-Kachel ohne Titel/Bild. Läuft nach unten weich aus. */
+    .invite-live {
+      margin: var(--space-md) auto 0;
+      max-width: 22rem;
+      text-align: center;
+    }
+
+    .invite-live-panel {
+      --live-fill: var(--boaky-blue);
+      --live-on: var(--boaky-cream);
+      background: var(--live-fill);
+      color: var(--live-on);
+      border-radius: var(--radius) var(--radius) 0 0;
+      padding: 1.25rem 1rem 0;
+      text-align: left;
+      max-height: 34rem;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%);
+    }
+
+    .invite-live-panel.bg-pink { --live-fill: var(--boaky-pink); --live-on: var(--boaky-blue); }
+    .invite-live-panel.bg-gold { --live-fill: var(--boaky-gold); --live-on: var(--boaky-blue); }
+
+    /* Logo nur auf Blau (wie Home in der App) – auf Pink/Gold wäre die Wortmarke nicht lesbar. */
+    .invite-live-panel.bg-pink .invite-live-logo,
+    .invite-live-panel.bg-gold .invite-live-logo {
+      display: none;
+    }
+
+    .invite-live-logo {
+      display: block;
+      height: 2.5rem;
+      width: auto;
+    }
+
+    .invite-live-title {
+      margin: 0.9rem 0 0;
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      line-height: 1.05;
+      text-transform: uppercase;
+      overflow-wrap: anywhere;
+    }
+
+    .invite-live-count {
+      margin: 0.25rem 0 0.9rem;
+      font-size: 0.8rem;
+      opacity: 0.85;
+    }
+
+    .invite-live-grid {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+    }
+
+    .invite-live-tile {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      border-radius: 0.9rem;
+      overflow: hidden;
+      background: var(--boaky-cream);
+    }
+
+    .invite-live-tile img.cover {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .invite-live-emojis {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+      font-size: 1.6rem;
+    }
+
+    .invite-live-label {
+      position: absolute;
+      left: 0.7rem;
+      right: 0.7rem;
+      bottom: 0.5rem;
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 500;
+      line-height: 1.45;
+      color: #fff;
+    }
+
+    .invite-live-label span {
+      /* Wie in der App: blauer Hintergrund je Textzeile. */
+      background: var(--boaky-blue);
+      box-shadow: 0.25rem 0 0 var(--boaky-blue), -0.25rem 0 0 var(--boaky-blue);
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+
+    .invite-live-fav {
+      position: absolute;
+      top: 0.45rem;
+      right: 0.45rem;
+      background: var(--boaky-pink);
+      color: var(--boaky-blue);
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px 999px 999px 0.6rem;
+    }
+
+    .invite-live figcaption {
+      margin-top: 0.25rem;
+      font-size: 0.85rem;
+      opacity: 0.8;
+    }
+
+    .invite-example figcaption {
+      margin-top: 0.25rem;
+      font-size: 0.85rem;
+      opacity: 0.8;
     }
 
     .invite-step {
@@ -99,7 +254,7 @@
   <main id="main" class="legal-main">
     <div class="container">
       <h1>Du bist zu einer Collection eingeladen</h1>
-      <p class="legal-intro">
+      <p class="legal-intro" id="invite-intro">
         Jemand möchte eine BOAKY-Collection mit dir teilen.
       </p>
       <div class="invite-about">
@@ -113,6 +268,22 @@
         siehst alle ihre Einträge. Je nach Einladung kannst du auch eigene Favoriten ergänzen. Du kannst die
         Collection jederzeit wieder verlassen.
       </p>
+      <figure class="invite-live" id="invite-live" hidden>
+        <div class="invite-live-panel" id="invite-live-panel">
+          <img class="invite-live-logo" src="/assets/img/boaky-logo-primary.png" alt="" width="1672" height="940" />
+          <p class="invite-live-title" id="invite-live-title"></p>
+          <p class="invite-live-count" id="invite-live-count"></p>
+          <ul class="invite-live-grid" id="invite-live-grid"></ul>
+        </div>
+        <figcaption id="invite-live-caption"></figcaption>
+      </figure>
+      <figure class="invite-example" id="invite-example">
+        <div class="invite-example-frame">
+          <img src="/assets/img/invite/collection-beispiel.webp"
+               alt="Beispiel einer Collection in der BOAKY-App: Einträge mit Fotos und Titeln" width="720" height="820" loading="lazy" />
+        </div>
+        <figcaption>Beispiel: So sieht eine Collection in BOAKY aus.</figcaption>
+      </figure>
       </div>
 
       <div id="invite-valid">
@@ -202,6 +373,105 @@
         document.getElementById("invite-valid").hidden = true;
         document.getElementById("invite-invalid").hidden = false;
         return;
+      }
+
+      // Entscheidung 0013 – persönliche Ansprache: Benutzername + Collection-Name.
+      // Der Token geht per POST (nicht in der URL) an die BOAKY-Einladungsfunktion bei Supabase (EU),
+      // die nur für gültige, offene Einladungen genau diese zwei Werte liefert. Klappt das nicht
+      // (Netz, abgelaufen …), bleibt der neutrale Text stehen. Ausgabe nur als Text, nie als HTML.
+      var PREVIEW_URL = params.app === "staging"
+        ? "https://asdswgefrgiymehyhtht.supabase.co/functions/v1/invite"
+        : "https://sjshlahxfmzxbjetqics.supabase.co/functions/v1/invite";
+      if (window.fetch && window.AbortController) {
+        var ctrl = new AbortController();
+        var timer = setTimeout(function () { ctrl.abort(); }, 5000);
+        fetch(PREVIEW_URL, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ token: token }),
+          signal: ctrl.signal,
+          credentials: "omit",
+          referrerPolicy: "no-referrer"
+        })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            clearTimeout(timer);
+            if (!data || data.found !== true) return;
+            var user = String(data.inviterUsername || "").slice(0, 40);
+            var name = String(data.collectionName || "").slice(0, 80);
+            if (!user || !name) return;
+            var intro = document.getElementById("invite-intro");
+            intro.textContent = "";
+            var u = document.createElement("strong");
+            u.textContent = "@" + user;
+            var c = document.createElement("strong");
+            c.textContent = "„" + name + "“";
+            intro.appendChild(u);
+            intro.appendChild(document.createTextNode(" möchte die Collection "));
+            intro.appendChild(c);
+            intro.appendChild(document.createTextNode(" mit dir teilen."));
+            document.title = "@" + user + " lädt dich zu „" + name + "“ ein – BOAKY";
+            renderLivePreview(data, name);
+          })
+          .catch(function () { clearTimeout(timer); });
+      }
+
+      // Live-Vorschau (0013): baut die Kacheln ausschließlich mit textContent/createElement –
+      // nie innerHTML. Bilder nur über https-Links, die die Einladungsfunktion signiert hat.
+      function renderLivePreview(data, name) {
+        var items = Array.isArray(data.items) ? data.items.slice(0, 6) : [];
+        if (items.length === 0) return;
+        var panel = document.getElementById("invite-live-panel");
+        if (data.background === "pink" || data.background === "gold") panel.classList.add("bg-" + data.background);
+        document.getElementById("invite-live-title").textContent = name;
+        var count = Number(data.itemCount) || items.length;
+        document.getElementById("invite-live-count").textContent = count === 1 ? "1 Eintrag" : count + " Einträge";
+        var grid = document.getElementById("invite-live-grid");
+        var anyMasked = false;
+        items.forEach(function (it) {
+          var li = document.createElement("li");
+          li.className = "invite-live-tile";
+          var hasImage = !it.masked && typeof it.imageUrl === "string" && it.imageUrl.indexOf("https://") === 0;
+          if (hasImage) {
+            var img = document.createElement("img");
+            img.className = "cover";
+            img.alt = "";
+            img.loading = "lazy";
+            img.referrerPolicy = "no-referrer";
+            img.src = it.imageUrl;
+            li.appendChild(img);
+          } else {
+            var em = document.createElement("div");
+            em.className = "invite-live-emojis";
+            em.textContent = Array.isArray(it.emojis) && it.emojis.length ? it.emojis.slice(0, 3).join(" ") : "✨";
+            em.setAttribute("aria-hidden", "true");
+            li.appendChild(em);
+          }
+          if (it.masked) {
+            anyMasked = true;
+          } else {
+            if (it.isFav === true) {
+              var fav = document.createElement("span");
+              fav.className = "invite-live-fav";
+              fav.textContent = "FAV";
+              li.appendChild(fav);
+            }
+            if (it.title) {
+              var label = document.createElement("p");
+              label.className = "invite-live-label";
+              var s = document.createElement("span");
+              s.textContent = String(it.title).slice(0, 120);
+              label.appendChild(s);
+              li.appendChild(label);
+            }
+          }
+          grid.appendChild(li);
+        });
+        document.getElementById("invite-live-caption").textContent = anyMasked
+          ? "Vorschau – Einträge anderer Mitglieder siehst du, sobald du die Einladung annimmst."
+          : "Vorschau der Collection";
+        document.getElementById("invite-live").hidden = false;
+        document.getElementById("invite-example").hidden = true;
       }
 
       var isAndroid = /Android/i.test(navigator.userAgent);
