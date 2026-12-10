@@ -35,24 +35,29 @@
       margin-top: var(--space-sm);
     }
 
-    /* Entscheidung 0013 – generisches Beispielbild einer Collection (nicht die geteilte). */
+    /* Entscheidung 0013 – generisches Beispielbild einer Collection (echter App-Screenshot,
+       nicht die geteilte Collection). Läuft nach unten weich aus statt hart abgeschnitten. */
     .invite-example {
       margin: var(--space-md) auto 0;
-      max-width: 14rem;
+      max-width: 20rem;
       text-align: center;
     }
 
-    .invite-example img {
+    .invite-example-frame {
+      border-radius: var(--radius) var(--radius) 0 0;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+    }
+
+    .invite-example-frame img {
+      display: block;
       width: 100%;
       height: auto;
-      aspect-ratio: 9 / 16;
-      object-fit: cover;
-      border-radius: var(--radius);
-      box-shadow: 0 0.5rem 1.5rem rgba(28, 45, 174, 0.18);
     }
 
     .invite-example figcaption {
-      margin-top: 0.5rem;
+      margin-top: 0.25rem;
       font-size: 0.85rem;
       opacity: 0.8;
     }
@@ -137,8 +142,10 @@
         Collection jederzeit wieder verlassen.
       </p>
       <figure class="invite-example">
-        <img src="/assets/img/app-preview/04-drogerie-collection.webp"
-             alt="Beispiel einer Collection in der BOAKY-App" width="1080" height="1920" loading="lazy" />
+        <div class="invite-example-frame">
+          <img src="/assets/img/invite/collection-beispiel.webp"
+               alt="Beispiel einer Collection in der BOAKY-App: Einträge mit Fotos und Titeln" width="720" height="820" loading="lazy" />
+        </div>
         <figcaption>Beispiel: So sieht eine Collection in BOAKY aus.</figcaption>
       </figure>
       </div>
